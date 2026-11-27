@@ -14,24 +14,304 @@
             font-size: 3em;
             color: #ffffff;
         }
-        .game-link {
-            display: inline-block;
-            background: #333333;
-            color: #ffffff;
-            padding: 15px 30px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 1.2em;
-            margin-top: 20px;
-            border: 2px solid #ffffff;
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            max-width: 700px;
+            margin: 40px auto;
         }
-        .game-link:hover {
-            background: #555555;
+        .game-icon {
+            background: #222222;
+            color: #ffffff;
+            padding: 30px 20px;
+            border-radius: 12px;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .game-icon:hover {
+            background: #444444;
+            transform: scale(1.05);
+        }
+        .icon-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        .game-title {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        /* Game Popup Window */
+        .game-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-container {
+            background: #111;
+            padding: 20px;
+            border: 3px solid white;
+            border-radius: 8px;
+        }
+        .close-btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .close-btn:hover {
+            background: #ff6b81;
+        }
+        canvas {
+            background: #000;
+            border: 2px solid #fff;
+            display: none;
+        }
+        .controls-screen {
+            padding: 20px;
+            max-width: 300px;
+        }
+        .controls-screen h2 {
+            color: #00f5d4;
+            margin-top: 0;
+        }
+        .controls-list {
+            text-align: left;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+        .start-btn {
+            background: #00f5d4;
+            color: #000;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        .start-btn:hover {
+            background: #00c4aa;
+        }
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
 <body>
-    <h1>🎮 Welcome to My Game Site!</h1>
-    <a href="#" class="game-link">Play My Game</a>
+
+    <h1>🎮 My Game Collection</h1>
+    <p>Click a game to play it — close it to pick another!</p>
+
+    <!-- 🎯 ALL YOUR GAME ICONS HERE -->
+    <div class="games-grid">
+        <!-- Game 1: Tetris -->
+        <div class="game-icon" onclick="openGame('tetris')">
+            <div class="icon-emoji">🧱</div>
+            <div class="game-title">TETRIS</div>
+        </div>
+
+        <!-- Game 2: Add your next game here! -->
+        <div class="game-icon" onclick="openGame('comingsoon')">
+            <div class="icon-emoji">🎯</div>
+            <div class="game-title">NEXT GAME</div>
+        </div>
+    </div>
+
+    <!-- The Popup Window -->
+    <div class="game-popup" id="gamePopup">
+        <div class="game-container">
+            <button class="close-btn" onclick="closeGame()">✕ Close Game</button>
+            <!-- Different games load inside here -->
+            <div id="gameArea"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = null;
+        let tetrisTimer = null;
+
+        // === OPEN GAME — ONLY ONE RUNS AT A TIME ===
+        function openGame(gameName) {
+            document.getElementById('gamePopup').style.display = 'flex';
+            const area = document.getElementById('gameArea');
+            area.innerHTML = ''; // Clear previous game — important!
+
+            if (gameName === 'tetris') {
+                loadTetris();
+            }
+            else if (gameName === 'comingsoon') {
+                area.innerHTML = '<p style="font-size:1.5em;padding:30px;">🚧 Game coming soon!<br>Check back later! 🎮</p>';
+            }
+            // ➕ ADD MORE GAMES HERE LATER — just copy the pattern!
+        }
+
+        // === CLOSE GAME — FULLY STOPS IT ===
+        function closeGame() {
+            document.getElementById('gamePopup').style.display = 'none';
+            // Stop Tetris completely so it doesn't run in background
+            if (tetrisTimer) clearInterval(tetrisTimer);
+            tetrisTimer = null;
+            currentGame = null;
+            document.removeEventListener('keydown', tetrisKeyPress);
+        }
+
+        // ==========================================
+        // 🧱 TETRIS GAME
+        // ==========================================
+        function loadTetris() {
+            const area = document.getElementById('gameArea');
+            // Show controls screen FIRST before game starts
+            area.innerHTML = `
+                <div class="controls-screen" id="controlsScreen">
+                    <h2>🎮 HOW TO PLAY TETRIS</h2>
+                    <div class="controls-list">
+                        <strong>⬅️ Left Arrow</strong> — Move piece left<br>
+                        <strong>➡️ Right Arrow</strong> — Move piece right<br>
+                        <strong>⬇️ Down Arrow</strong> — Move piece down faster<br>
+                        <strong>⬆️ Up Arrow</strong> — Rotate piece<br>
+                        <strong>Space Bar</strong> — Pause / Resume game<br><br>
+                        <em>Clear horizontal lines to score points!</em>
+                    </div>
+                    <button class="start-btn" onclick="startTetris()">▶ START GAME</button>
+                </div>
+                <canvas id="tetris" width="300" height="600"></canvas>
+            `;
+        }
+
+        const colors = ['cyan', 'yellow', 'purple', 'green', 'red', 'blue', 'orange'];
+        const shapes = [
+            [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]],
+            [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+            [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]]
+        ];
+        let canvas, ctx, board, score, gameOver, paused, piece, nextPiece, x, y;
+        const scale = 30; const rows = 20; const cols = 10;
+
+        function startTetris() {
+            // Hide controls, show canvas
+            document.getElementById('controlsScreen').classList.add('hidden');
+            document.getElementById('tetris').style.display = 'block';
+            
+            canvas = document.getElementById('tetris');
+            ctx = canvas.getContext('2d');
+            board = Array(rows).fill().map(() => Array(cols).fill(0));
+            score = 0; gameOver = false; paused = false;
+            piece = Math.floor(Math.random() * shapes.length);
+            nextPiece = Math.floor(Math.random() * shapes.length);
+            x = Math.floor(cols/2) - Math.floor(shapes[piece][0].length/2);
+            y = 0;
+            document.addEventListener('keydown', tetrisKeyPress);
+            if (tetrisTimer) clearInterval(tetrisTimer);
+            tetrisTimer = setInterval(tetrisLoop, 500);
+        }
+
+        function drawBlock(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x*scale, y*scale, scale-1, scale-1);
+            ctx.strokeStyle = '#333';
+            ctx.strokeRect(x*scale, y*scale, scale-1, scale-1);
+        }
+
+        function drawBoard() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            for(let r=0; r<rows; r++) {
+                for(let c=0; c<cols; c++) {
+                    if(board[r][c]) drawBlock(c, r, board[r][c]);
+                }
+            }
+            for(let r=0; r<shapes[piece].length; r++) {
+                for(let c=0; c<shapes[piece][r].length; c++) {
+                    if(shapes[piece][r][c]) drawBlock(x+c, y+r, colors[piece]);
+                }
+            }
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.fillText('Score: ' + score, 10, 25);
+            if(gameOver) {
+                ctx.fillStyle = 'white';
+                ctx.font = '30px Arial';
+                ctx.fillText('GAME OVER', 50, canvas.height/2);
+                clearInterval(tetrisTimer);
+            }
+            if(paused && !gameOver) {
+                ctx.fillStyle = 'white';
+                ctx.font = '30px Arial';
+                ctx.fillText('PAUSED', 85, canvas.height/2);
+            }
+        }
+
+        function collision(offX, offY, testPiece) {
+            for(let r=0; r<testPiece.length; r++) {
+                for(let c=0; c<testPiece[r].length; c++) {
+                    if(testPiece[r][c]) {
+                        let nx = x + c + offX, ny = y + r + offY;
+                        if(nx < 0 || nx >= cols || ny >= rows) return true;
+                        if(ny >= 0 && board[ny][nx]) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function rotate(p) { return p[0].map((_,i) => p.map(row=>row[i]).reverse()); }
+
+        function lockPiece() {
+            for(let r=0; r<shapes[piece].length; r++) {
+                for(let c=0; c<shapes[piece][r].length; c++) {
+                    if(shapes[piece][r][c]) board[y+r][x+c] = colors[piece];
+                }
+            }
+            for(let r=rows-1; r>=0; r--) {
+                if(board[r].every(cell=>cell)) {
+                    board.splice(r,1);
+                    board.unshift(Array(cols).fill(0));
+                    score += 10; r++;
+                }
+            }
+            piece = nextPiece;
+            nextPiece = Math.floor(Math.random() * shapes.length);
+            x = Math.floor(cols/2) - Math.floor(shapes[piece][0].length/2);
+            y = 0;
+            if(collision(0,0,shapes[piece])) gameOver = true;
+        }
+
+        function tetrisLoop() {
+            if(!paused && !gameOver) {
+                if(!collision(0,1,shapes[piece])) y++;
+                else lockPiece();
+            }
+            drawBoard();
+        }
+
+        function tetrisKeyPress(e) {
+            if(gameOver) return;
+            if(e.key === ' ') { paused = !paused; return; }
+            if(paused) return;
+            if(e.key === 'ArrowLeft' && !collision(-1,0,shapes[piece])) x--;
+            if(e.key === 'ArrowRight' && !collision(1,0,shapes[piece])) x++;
+            if(e.key === 'ArrowDown' && !collision(0,1,shapes[piece])) y++;
+            if(e.key === 'ArrowUp') {
+                let rotated = rotate(shapes[piece]);
+                if(!collision(0,0,rotated)) shapes[piece] = rotated;
+            }
+            drawBoard();
+        }
+    </script>
+
 </body>
 </html>
