@@ -57,10 +57,12 @@
             align-items: center;
         }
         .game-container {
+            position: relative;
             background: #111;
             padding: 20px;
             border: 3px solid white;
             border-radius: 8px;
+            min-height: 650px;
         }
         .close-btn {
             background: #e94560;
@@ -71,6 +73,8 @@
             cursor: pointer;
             margin-bottom: 10px;
             border-radius: 4px;
+            position: relative;
+            z-index: 10;
         }
         .close-btn:hover {
             background: #ff6b81;
@@ -79,13 +83,17 @@
             background: #000;
             border: 2px solid #fff;
             display: none;
+            position: relative;
+            z-index: 10;
         }
         .controls-screen {
             padding: 20px;
             max-width: 300px;
+            position: relative;
+            z-index: 10;
         }
         .controls-screen h2 {
-            color: #00f5d4;
+            color: #ffcc00;
             margin-top: 0;
         }
         .controls-list {
@@ -94,7 +102,7 @@
             line-height: 1.8;
         }
         .start-btn {
-            background: #00f5d4;
+            background: #ff9900;
             color: #000;
             border: none;
             padding: 12px 40px;
@@ -105,7 +113,7 @@
             margin-top: 15px;
         }
         .start-btn:hover {
-            background: #00c4aa;
+            background: #ffcc00;
         }
         .hidden {
             display: none !important;
@@ -171,12 +179,73 @@
         }
 
         // ==========================================
-        // 🧱 TETRIS GAME
+        // 🧱 TETRIS GAME — WITH ORANGE HEXAGONS BACKGROUND
         // ==========================================
         function loadTetris() {
             const area = document.getElementById('gameArea');
-            // Show controls screen FIRST before game starts
             area.innerHTML = `
+                <style>
+                    .tetris-bg-orange {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: radial-gradient(circle at center, #220900 0%, #050100 100%);
+                        overflow: hidden;
+                        z-index: 0;
+                    }
+
+                    .hexagon {
+                        position: absolute;
+                        width: 50px;
+                        height: 29px;
+                        background: rgba(255, 153, 0, 0.25);
+                        margin-top: 10px;
+                        animation: floatHex 10s infinite ease-in-out;
+                    }
+
+                    .hexagon:before,
+                    .hexagon:after {
+                        content: "";
+                        position: absolute;
+                        width: 0;
+                        height: 0;
+                        border-left: 25px solid transparent;
+                        border-right: 25px solid transparent;
+                    }
+
+                    .hexagon:before {
+                        bottom: 100%;
+                        border-bottom: 14.5px solid rgba(255, 153, 0, 0.25);
+                    }
+
+                    .hexagon:after {
+                        top: 100%;
+                        border-top: 14.5px solid rgba(255, 153, 0, 0.25);
+                    }
+
+                    .hexagon:nth-child(1) { left: 15%; animation-delay: 0s; }
+                    .hexagon:nth-child(2) { left: 35%; animation-delay: 2s; }
+                    .hexagon:nth-child(3) { left: 55%; animation-delay: 4s; }
+                    .hexagon:nth-child(4) { left: 75%; animation-delay: 6s; }
+                    .hexagon:nth-child(5) { left: 25%; animation-delay: 8s; }
+
+                    @keyframes floatHex {
+                        0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+                        50% { opacity: 0.5; }
+                        100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+                    }
+                </style>
+
+                <div class="tetris-bg-orange">
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                </div>
+
                 <div class="controls-screen" id="controlsScreen">
                     <h2>🎮 HOW TO PLAY TETRIS</h2>
                     <div class="controls-list">
